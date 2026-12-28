@@ -701,7 +701,7 @@ main>section{height:100%;overflow-y:auto}
 .scroll>*{flex:none}
 .opts select{width:auto}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:46% minmax(0,1fr)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:52% minmax(0,1fr)}
 #mapbox{position:relative;isolation:isolate}
 #map{position:absolute;inset:0;background:var(--soft)}
 .leaflet-container{font:inherit}.leaflet-container .leaflet-control-attribution{font-size:11px;line-height:1.5}
@@ -770,7 +770,11 @@ label,.lab{display:grid;gap:4px;font-size:15px}
 @media(max-width:599px){header{padding-bottom:10px}h1{font-size:22px}
  nav{position:fixed;inset:auto 0 0;z-index:800;background:var(--red);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
  main{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
-@media(min-width:900px){.split{grid-template:minmax(0,1fr)/minmax(0,1fr) 420px}.filters{grid-template-columns:260px minmax(0,1fr)}.filters .scroll{margin:0;padding:2px}.filters .opts{grid-column:1/-1}#listbox{border-left:1px solid var(--line)}}
+/* 펼친 폴더블과 태블릿: 검색과 필터를 한 줄로 줄이고, 지도와 목록을 나란히 둔다 */
+@media(min-width:600px){.filters{grid-template-columns:minmax(150px,1fr) auto}.filters .opts{margin:0;padding:2px}#cats{order:1;grid-column:1/-1}.split{grid-template:minmax(0,1fr)/minmax(0,57fr) minmax(0,43fr)}#listbox{border-left:1px solid var(--line)}}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1fr) 420px}}
+/* 세로로 긴 태블릿은 위아래로 두되 지도를 절반 넘게 쓴다 */
+@media(min-width:600px) and (max-width:899px) and (max-aspect-ratio:7/10){.split{grid-template:58% minmax(0,1fr)/minmax(0,1fr)}#listbox{border-left:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1151,7 +1155,16 @@ label,.lab{display:grid;gap:4px;font-size:15px}
       .on('tileload', () => { loaded++; if (failed) { failed = 0; mapMsg(''); } }).addTo(m);
     m.attributionControl.setPrefix('Leaflet');
     L.control.zoom({ position: 'bottomright', zoomInTitle: '확대', zoomOutTitle: '축소' }).addTo(m);
-    new ResizeObserver(() => m.invalidateSize()).observe($('#map'));
+    let width = $('#map').clientWidth, wait = 0, refit = false;
+    new ResizeObserver(() => {
+      m.invalidateSize();
+      const w = $('#map').clientWidth;
+      /* 휴대폰을 접거나 펴서 폭이 바뀌면 핀 전체가 보이게 다시 맞춘다 */
+      if (w && width && Math.abs(w - width) > 20 && !pinFor && !dlg.open) refit = true;
+      if (w) width = w;
+      /* 폭과 높이가 차례로 바뀌므로 변화가 멈춘 뒤에 맞춘다 */
+      clearTimeout(wait); wait = setTimeout(() => { if (refit) { refit = false; needFit = true; fitNow(); } }, 180);
+    }).observe($('#map'));
     return {
       draw(list, mine) {
         layer.clearLayers();

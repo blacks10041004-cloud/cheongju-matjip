@@ -65,7 +65,16 @@
       .on('tileload', () => { loaded++; if (failed) { failed = 0; mapMsg(''); } }).addTo(m);
     m.attributionControl.setPrefix('Leaflet');
     L.control.zoom({ position: 'bottomright', zoomInTitle: '확대', zoomOutTitle: '축소' }).addTo(m);
-    new ResizeObserver(() => m.invalidateSize()).observe($('#map'));
+    let width = $('#map').clientWidth, wait = 0, refit = false;
+    new ResizeObserver(() => {
+      m.invalidateSize();
+      const w = $('#map').clientWidth;
+      /* 휴대폰을 접거나 펴서 폭이 바뀌면 핀 전체가 보이게 다시 맞춘다 */
+      if (w && width && Math.abs(w - width) > 20 && !pinFor && !dlg.open) refit = true;
+      if (w) width = w;
+      /* 폭과 높이가 차례로 바뀌므로 변화가 멈춘 뒤에 맞춘다 */
+      clearTimeout(wait); wait = setTimeout(() => { if (refit) { refit = false; needFit = true; fitNow(); } }, 180);
+    }).observe($('#map'));
     return {
       draw(list, mine) {
         layer.clearLayers();
