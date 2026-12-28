@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>청주 맛집 장부</title>
+<meta name="description" content="가경동·복대동·산남동·성화동과 충북대 주변 맛집 지도, 방문 기록, 외식비 가계부">
+<meta name="theme-color" content="#b5231c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>청주 맛집 장부</h1>
+  <nav aria-label="주요 화면">
+    <button data-tab="map" id="tab-map">맛집</button><button data-tab="log" id="tab-log">내 기록</button><button data-tab="book" id="tab-book">가계부</button><button data-tab="set" id="tab-set">설정</button>
+  </nav>
+</header>
+<main>
+  <section id="p-map" aria-label="맛집">
+    <div class="filters">
+      <input id="q" type="search" placeholder="식당, 메뉴, 주소 검색" aria-label="검색" autocomplete="off">
+      <div class="scroll" id="cats" role="group" aria-label="업종"></div>
+      <div class="scroll opts">
+        <select id="dong" aria-label="동네"></select>
+        <select id="sort" aria-label="정렬"><option value="rating">평점 높은 순</option><option value="count">평가 많은 순</option><option value="near">가까운 순</option><option value="mine">내 평가 순</option></select>
+        <button class="chip" id="f-parking" aria-pressed="false">주차 가능</button><button class="chip" id="f-visited" aria-pressed="false">다녀온 곳</button><button class="chip" id="f-fav" aria-pressed="false">찜</button>
+      </div>
+    </div>
+    <div class="split">
+      <div id="mapbox"><div id="map" role="application" aria-label="맛집 지도"></div>
+        <button id="locate" class="float">내 위치</button>
+        <p id="mapmsg" class="mapmsg" hidden></p>
+        <div id="cross" hidden></div>
+        <div id="pinbar" hidden><span>지도를 움직여 가운데를 식당 위치에 맞추세요</span><button id="pin-cancel">취소</button><button id="pin-save" class="main">이 위치로 저장</button></div>
+      </div>
+      <div id="listbox"><p id="count" role="status"></p><ul id="list"></ul><button id="add-place" class="wide">목록에 없는 식당 추가</button></div>
+    </div>
+  </section>
+  <section id="p-log" aria-label="내 기록" hidden></section>
+  <section id="p-book" aria-label="가계부" hidden></section>
+  <section id="p-set" aria-label="설정" hidden></section>
+</main>
+<dialog id="dlg" aria-label="상세"></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="vendor/leaflet.js"></script>
+<script src="core.js"></script>
+<script src="data.js"></script>
+<script src="geo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
